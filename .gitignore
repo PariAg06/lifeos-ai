@@ -1,0 +1,14 @@
+
+# Local IDE settings
+.idea/
+
+# Maven build output
+target/
+
+# Uploaded documents
+uploads/
+
+# Local environment secrets
+.env
+.env.*
+!.env.example
