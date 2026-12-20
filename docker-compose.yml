@@ -1,0 +1,29 @@
+services:
+
+  spring-backend:
+    build:
+      context: ./backend-spring
+      dockerfile: Dockerfile
+    container_name: lifeos-spring
+    ports:
+      - "8080:8080"
+    depends_on:
+      - python-ai
+    networks:
+      - lifeos-network
+
+  python-ai:
+    build:
+      context: ./ai-python
+      dockerfile: Dockerfile
+    container_name: lifeos-python
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./ai-python/.env
+    networks:
+      - lifeos-network
+
+networks:
+  lifeos-network:
+    driver: bridge
