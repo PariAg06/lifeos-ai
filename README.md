@@ -304,3 +304,8 @@ The AI pipeline has been moved to the `ai-python/` service. Read **[RAG-IMPLEMEN
 ## Updated Python + LangChain RAG implementation
 
 The AI pipeline has been moved to the `ai-python/` service. Read **[RAG-IMPLEMENTATION-GUIDE.md](RAG-IMPLEMENTATION-GUIDE.md)** for architecture, setup, endpoint flow, model selection and interview explanations. The Python service uses LangChain `PyPDFLoader`, recursive splitting, Hugging Face embeddings, Chroma, a document-scoped retriever, prompt augmentation and Groq-hosted generation.
+
+
+## Single-service Render deployment
+
+The root `Dockerfile` builds and runs the frontend (served by Spring Boot), Spring Boot API, and private Python RAG API in one container. See [DEPLOY-RENDER.md](DEPLOY-RENDER.md) for Render Blueprint setup, required environment variables, and persistent storage configuration.

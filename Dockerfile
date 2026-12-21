@@ -1,42 +1,34 @@
-
-# Stage 1: Build Spring Boot
+# Build the Spring Boot application.
 FROM maven:3.9-eclipse-temurin-21 AS java-build
-
-WORKDIR /app
-
+WORKDIR /build
 COPY pom.xml .
 COPY src ./src
+RUN mvn -B -DskipTests clean package
 
-RUN mvn clean package -DskipTests
-
-# Stage 2: Run Java and Python together
+# One runtime image contains the Java app and its private Python RAG process.
 FROM eclipse-temurin:21-jre-jammy
-
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 python3-pip python3-venv \
+RUN apt-get update && apt-get install -y --no-install-recommends \\
+      python3 python3-pip python3-venv libgomp1 ca-certificates \\
     && rm -rf /var/lib/apt/lists/*
 
-# Install Python dependencies in a virtual environment
 RUN python3 -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH"
+ENV PATH="/opt/venv/bin:$PATH" \\
+    PYTHONUNBUFFERED=1 \\
+    RAG_HOST=127.0.0.1 \\
+    RAG_PORT=8001 \\
+    RAG_DATA_DIR=/var/data/rag \\
+    UPLOAD_DIR=/var/data/uploads
 
 COPY ai-python/requirements.txt /app/ai-python/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \\
+    pip install --no-cache-dir -r /app/ai-python/requirements.txt
 
-RUN pip install --no-cache-dir -r /app/ai-python/requirements.txt
-
-# Copy application files
-COPY ai-python /app/ai-python
-COPY --from=java-build /app/target/*.jar /app/app.jar
-
+COPY ai-python/ /app/ai-python/
+COPY --from=java-build /build/target/*.jar /app/app.jar
 COPY start.sh /app/start.sh
-RUN chmod +x /app/start.sh
-
-ENV RAG_HOST=127.0.0.1
-ENV RAG_PORT=8001
-ENV RAG_DATA_DIR=/var/data/rag
+RUN chmod +x /app/start.sh && mkdir -p /var/data/rag /var/data/uploads
 
 EXPOSE 8081
-
 CMD ["/app/start.sh"]

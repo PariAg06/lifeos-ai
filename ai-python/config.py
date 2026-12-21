@@ -21,7 +21,7 @@ EMBEDDING_MODEL = os.getenv(
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1000"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "150"))
 RETRIEVER_K = int(os.getenv("RETRIEVER_K", "5"))
-MAX_REQUEST_BYTES = 15 * 1024 * 1024
+MAX_REQUEST_BYTES = int(os.getenv("MAX_REQUEST_BYTES", str(20 * 1024 * 1024)))
 
 for directory in (DATA_DIR, CHROMA_DIR, UPLOAD_DIR):
     directory.mkdir(parents=True, exist_ok=True)

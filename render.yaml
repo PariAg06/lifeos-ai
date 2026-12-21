@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: lifeos-ai
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: lifeos-data
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: PORT
+        value: "8081"
+      - key: RAG_HOST
+        value: "127.0.0.1"
+      - key: RAG_PORT
+        value: "8001"
+      - key: RAG_DATA_DIR
+        value: /var/data/rag
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: MAX_REQUEST_BYTES
+        value: "20971520"
+      - key: AI_PYTHON_BASE_URL
+        value: http://127.0.0.1:8001
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false

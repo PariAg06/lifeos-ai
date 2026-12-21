@@ -1,28 +1,41 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
 
-#!/bin/bash
-set -e
-
-echo "Starting LifeOS Python RAG service..."
-
+echo "[LifeOS] Starting private Python RAG service..."
 cd /app/ai-python
-python3 main.py &
+python /app/ai-python/main.py &
 PYTHON_PID=$!
 
-echo "Starting LifeOS Spring Boot..."
+cleanup() {
+  echo "[LifeOS] Stopping application processes..."
+  kill "${JAVA_PID:-}" "${PYTHON_PID:-}" 2>/dev/null || true
+}
+trap cleanup SIGTERM SIGINT EXIT
 
+# Do not start Spring until the internal RAG endpoint is listening.
+for attempt in $(seq 1 60); do
+  if python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:${RAG_PORT:-8001}/health', timeout=1).read()" >/dev/null 2>&1; then
+    break
+  fi
+  if ! kill -0 "$PYTHON_PID" 2>/dev/null; then
+    echo "[LifeOS] Python RAG process exited during startup." >&2
+    wait "$PYTHON_PID" || true
+    exit 1
+  fi
+  if [ "$attempt" -eq 60 ]; then
+    echo "[LifeOS] Python RAG service did not become healthy." >&2
+    exit 1
+  fi
+  sleep 1
+done
+
+echo "[LifeOS] Starting Spring Boot on port ${PORT:-8081}..."
 cd /app
-java -jar app.jar --server.port="${PORT:-8081}" &
+java -jar /app/app.jar --server.port="${PORT:-8081}" &
 JAVA_PID=$!
 
-# Stop both processes if either exits
-cleanup() {
-    kill "$PYTHON_PID" "$JAVA_PID" 2>/dev/null || true
-}
-
-trap cleanup SIGTERM SIGINT
-
+set +e
 wait -n "$PYTHON_PID" "$JAVA_PID"
 STATUS=$?
-
-cleanup
+set -e
 exit "$STATUS"
