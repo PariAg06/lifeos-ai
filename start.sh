@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Stop glibc from reserving many memory arenas per process.
+export MALLOC_ARENA_MAX=2
+
 echo "[LifeOS] Starting private Python RAG service..."
 cd /app/ai-python
 python /app/ai-python/main.py &
@@ -31,7 +34,9 @@ done
 
 echo "[LifeOS] Starting Spring Boot on port ${PORT:-8081}..."
 cd /app
-java -jar /app/app.jar --server.port="${PORT:-8081}" &
+java -Xms32m -Xmx128m -Xss512k -XX:+UseSerialGC -XX:MaxMetaspaceSize=160m \
+  -XX:ReservedCodeCacheSize=48m -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError \
+  -jar /app/app.jar --server.port="${PORT:-8081}" &
 JAVA_PID=$!
 
 set +e

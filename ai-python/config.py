@@ -15,9 +15,6 @@ PORT = int(os.getenv("RAG_PORT", "8001"))
 # Groq's developer/free access is rate-limited and can change. Keep model configurable.
 GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
-)
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "1000"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "150"))
 RETRIEVER_K = int(os.getenv("RETRIEVER_K", "5"))
