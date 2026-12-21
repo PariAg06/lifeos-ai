@@ -1,6 +1,6 @@
 package com.lifeos.lifeos.ai.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.lifeos.lifeos.ai.dto.AISummaryResponse;
 import com.lifeos.lifeos.document.entity.Document;
 import com.lifeos.lifeos.document.repository.DocumentRepository;
@@ -29,7 +29,7 @@ public class AISummaryService {
         }
 
         JsonNode result = pythonRagClient.summarize(documentId.toString());
-        String summary = result.path("summary").asText();
+        String summary = result.path("summary").asString("");
         if (summary.isBlank()) {
             throw new IllegalStateException("The AI service returned an empty summary");
         }
@@ -37,7 +37,7 @@ public class AISummaryService {
         List<String> keyPoints = new ArrayList<>();
         JsonNode points = result.path("keyPoints");
         if (points.isArray()) {
-            points.forEach(point -> keyPoints.add(point.asText()));
+            points.forEach(point -> keyPoints.add(point.asString("")));
         }
         return new AISummaryResponse(documentId, summary, keyPoints);
     }

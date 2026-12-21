@@ -1,12 +1,11 @@
 package com.lifeos.lifeos.ai.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.util.Map;
 
@@ -15,31 +14,25 @@ import java.util.Map;
 public class PythonRagClient {
 
     private final RestClient restClient;
-    private final ObjectMapper objectMapper;
+    private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     public PythonRagClient(
             RestClient.Builder builder,
-            ObjectMapper objectMapper,
             @Value("${ai.python.base-url:http://127.0.0.1:8001}") String baseUrl) {
         this.restClient = builder.baseUrl(baseUrl).build();
-        this.objectMapper = objectMapper;
     }
 
     private JsonNode postJson(String path, Map<String, String> payload) {
-        try {
-            // Send a concrete byte[] so the HTTP client can calculate Content-Length.
-            // This avoids an ambiguous/streamed request body at the Python stdlib server.
-            byte[] json = objectMapper.writeValueAsBytes(payload);
-            return restClient.post()
-                    .uri(path)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .contentLength(json.length)
-                    .body(json)
-                    .retrieve()
-                    .body(JsonNode.class);
-        } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Could not serialize RAG request", exception);
-        }
+        // Send a concrete byte[] so the HTTP client can calculate Content-Length.
+        // This avoids an ambiguous/streamed request body at the Python stdlib server.
+        byte[] json = jsonMapper.writeValueAsBytes(payload);
+        return restClient.post()
+                .uri(path)
+                .contentType(MediaType.APPLICATION_JSON)
+                .contentLength(json.length)
+                .body(json)
+                .retrieve()
+                .body(JsonNode.class);
     }
 
     public JsonNode ingest(String documentId, String fileName, String fileBase64) {

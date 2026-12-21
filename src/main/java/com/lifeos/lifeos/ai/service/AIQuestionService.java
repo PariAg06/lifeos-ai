@@ -1,6 +1,6 @@
 package com.lifeos.lifeos.ai.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.lifeos.lifeos.ai.dto.AIQuestionResponse;
 import com.lifeos.lifeos.document.entity.Document;
 import com.lifeos.lifeos.document.repository.DocumentRepository;
@@ -27,8 +27,8 @@ public class AIQuestionService {
         Document document = findOwnedDocument(userId, documentId);
         JsonNode result = pythonRagClient.ask(document.getId().toString(), question.trim());
 
-        String answer = result.path("answer").asText();
-        String source = result.path("source").asText("No source metadata returned");
+        String answer = result.path("answer").asString("");
+        String source = result.path("source").asString("No source metadata returned");
         if (answer.isBlank()) {
             throw new IllegalStateException("The AI service returned an empty answer");
         }

@@ -1,6 +1,6 @@
 package com.lifeos.lifeos.document.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.lifeos.lifeos.ai.service.PythonRagClient;
 import com.lifeos.lifeos.document.dto.DocumentContentResponse;
 import com.lifeos.lifeos.document.entity.Document;
@@ -89,8 +89,8 @@ public class DocumentService {
         }
 
         for (JsonNode page : pages) {
-            int pageNumber = page.path("pageNumber").asInt();
-            String content = page.path("content").asText("");
+            int pageNumber = page.path("pageNumber").asInt(0);
+            String content = page.path("content").asString("");
             UUID pageId = UUID.nameUUIDFromBytes(
                     (documentId + ":page:" + pageNumber).getBytes(StandardCharsets.UTF_8)
             );
