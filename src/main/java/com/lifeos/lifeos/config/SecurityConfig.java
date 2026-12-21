@@ -1,7 +1,9 @@
+
 package com.lifeos.lifeos.config;
 
 import com.lifeos.lifeos.auth.security.CustomAuthenticationEntryPoint;
 import com.lifeos.lifeos.auth.security.JwtAuthenticationFilter;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -44,17 +46,27 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
 
+                        // Public frontend resources
+                        .requestMatchers(
+                                "/",
+                                "/index.html",
+                                "/app.css",
+                                "/app.js",
+                                "/favicon.ico"
+                        ).permitAll()
+
+                        // Public authentication endpoints
                         .requestMatchers(
                                 "/api/v1/health",
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login"
                         ).permitAll()
 
-                        .requestMatchers(
-                                "/api/v1/users/**"
-                        ).authenticated()
+                        // Protected API endpoints
+                        .requestMatchers("/api/v1/**").authenticated()
 
-                        .anyRequest().authenticated()
+                        // Other requests
+                        .anyRequest().permitAll()
                 )
 
                 .addFilterBefore(
