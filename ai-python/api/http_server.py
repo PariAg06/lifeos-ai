@@ -47,7 +47,7 @@ class RagRequestHandler(BaseHTTPRequestHandler):
                     # Consume optional trailer headers and their final blank line.
                     while True:
                         trailer = self.rfile.readline()
-                        if not trailer or trailer in (b"\\r\\n", b"\\n"):
+                        if not trailer or trailer in (b"\r\n", b"\n"):
                             break
                     break
 
@@ -60,7 +60,7 @@ class RagRequestHandler(BaseHTTPRequestHandler):
                     raise ValueError("Incomplete chunked request body")
                 chunks.append(chunk)
 
-                if self.rfile.read(2) != b"\\r\\n":
+                if self.rfile.read(2) != b"\r\n":
                     raise ValueError("Invalid chunk framing")
 
             if total == 0:

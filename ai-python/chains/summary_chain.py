@@ -6,11 +6,11 @@ from vectorstore.chroma_store import get_vector_store
 
 MAP_PROMPT = ChatPromptTemplate.from_messages([
     ("system", "Summarize only facts in this document section. Keep dates, amounts, names, conditions and exclusions. Do not infer."),
-    ("human", "Section text:\\n{section_text}"),
+    ("human", "Section text:\n{section_text}"),
 ])
 REDUCE_PROMPT = ChatPromptTemplate.from_messages([
     ("system", "Create a concise, faithful document summary and 5-10 key points. Do not add facts. Return valid JSON with keys summary and keyPoints. keyPoints must be an array of strings."),
-    ("human", "Section summaries:\\n{section_summaries}"),
+    ("human", "Section summaries:\n{section_summaries}"),
 ])
 
 
@@ -45,4 +45,4 @@ def summarize_document(document_id: str):
         section_summary = map_chain.invoke({"section_text": text})
         partial_summaries.append(f"Page {page_number}: {section_summary}")
 
-    return reduce_chain.invoke({"section_summaries": "\\n\\n".join(partial_summaries)})
+    return reduce_chain.invoke({"section_summaries": "\n\n".join(partial_summaries)})

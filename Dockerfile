@@ -9,20 +9,20 @@ RUN mvn -B -DskipTests clean package
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \\
-      python3 python3-pip python3-venv libgomp1 ca-certificates \\
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      python3 python3-pip python3-venv libgomp1 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN python3 -m venv /opt/venv
-ENV PATH="/opt/venv/bin:$PATH" \\
-    PYTHONUNBUFFERED=1 \\
-    RAG_HOST=127.0.0.1 \\
-    RAG_PORT=8001 \\
-    RAG_DATA_DIR=/var/data/rag \\
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    RAG_HOST=127.0.0.1 \
+    RAG_PORT=8001 \
+    RAG_DATA_DIR=/var/data/rag \
     UPLOAD_DIR=/var/data/uploads
 
 COPY ai-python/requirements.txt /app/ai-python/requirements.txt
-RUN pip install --no-cache-dir --upgrade pip && \\
+RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r /app/ai-python/requirements.txt
 
 # Download the embedding model at build time, not during the first user request.
