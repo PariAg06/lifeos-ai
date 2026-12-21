@@ -165,7 +165,7 @@
     }
 
     function renderDocuments() {
-        $('documentCount').textContent = state.documents.length;
+        // $('documentCount').textContent = state.documents.length;
 
         $('emptyLibrary').classList.toggle(
             'd-none',
@@ -278,7 +278,7 @@
     $('showLogin').addEventListener('click', () => showAuth('login'));
     $('showRegister').addEventListener('click', () => showAuth('register'));
     $('logoutBtn').addEventListener('click', () => signOut());
-    $('refreshDocsBtn').addEventListener('click', loadDocuments);
+    // $('refreshDocsBtn').addEventListener('click', loadDocuments);
 
     // LOGIN
     $('loginForm').addEventListener('submit', async (event) => {
